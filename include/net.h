@@ -1,5 +1,6 @@
 #pragma once
 
+#include "HardwareSerial.h"
 #include <WiFi.h>
 #include "WiFiClient.h"
 #include "WiFiServer.h"
@@ -10,6 +11,8 @@
 
 #define APPLICATION_PORT 81
 #define MAX_APP_CLIENTS 4
+#define BUFF_CAPACITY  (uint8_t)  64
+
 
 extern WiFiServer server;
 extern WiFiClient clients[];
@@ -18,6 +21,8 @@ extern uint8_t n_active_clients;
 
 
 uint8_t wifi_init();
+
+void wifi_try_read();
 
 void wifi_try_accept();
 

@@ -17,12 +17,12 @@ void setup()
     pinMode(LED_RED_PIN, OUTPUT);
     pinMode(BTN_PIN, INPUT_PULLUP);
 
-    if ( !display_init() )
+    if ( display_init() )
     {
         Serial.println("display_init() failed!!!");
     }
 
-    if ( !wifi_init() )
+    if ( wifi_init() )
     {
         Serial.println("wifi_init() failed!!!");
     }
@@ -51,26 +51,7 @@ void loop()
     display_show_idle(WiFi.softAPIP().toString().c_str());
 
     wifi_try_accept();
-
-        // for(;;)
-        // {
-        //     for(; client.available() > 0;)
-        //     {
-        //         char c = client.read();
-        //         if ( c == '\n' )
-        //         {
-        //             buffer[len] = 0;
-        //             len = 0;
-        //             goto end;
-        //         }
-        //         buffer[len++] = c;
-        //     }
-        // }
-        //
-        // end:
-        // Serial.printf("you typed: %s\n", &buffer[0]);
-
-    buffer_len = millis() % 2;
+    wifi_try_read();
 
     delay(DELAY_TIME_MS);
 }

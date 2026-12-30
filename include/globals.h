@@ -16,5 +16,3 @@
 
 #define INIT_DELAY     (uint32_t) 5000
 
-uint8_t buffer_len = 0;
-char buffer[64];

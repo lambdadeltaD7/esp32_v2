@@ -1,4 +1,5 @@
 #include "net.h"
+#include "globals.h"
 
 
 WiFiClient clients[MAX_APP_CLIENTS];
@@ -9,6 +10,8 @@ WiFiServer server(APPLICATION_PORT);
 const char* ssid = "esp32";
 const char* password = "bernkastel";
 
+uint8_t buffer_len = 0;
+char buffer[BUFF_CAPACITY];
 
 uint8_t wifi_init()
 {
@@ -53,13 +56,34 @@ void wifi_try_accept()
             if ( !wifi_client_status(i) )
             {
                 clients[i] = server.accept();
-                if ( clients[i] )
+                if ( clients[i].connected() )
                 {
                     print_client(clients[i]);
                     Serial.println("[ CONNECTED ]");
                     wifi_client_set_active(i);
                 }
                 break;
+            }
+        }
+    }
+}
+
+
+void wifi_try_read()
+{
+    if ( n_active_clients )
+    {
+        uint8_t i = 0;
+        for (; i<MAX_APP_CLIENTS; ++i)
+        {
+            if ( clients[i].connected() && clients[i].available() )
+            {
+                // -1 cuz \n at the end
+                buffer_len = clients[i].read((uint8_t*)buffer, BUFF_CAPACITY) - 1;
+                buffer[buffer_len] = 0;
+                print_client(clients[i]);
+                Serial.printf("[ SEND ]: %s\n", buffer);
+                return;
             }
         }
     }
