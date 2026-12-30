@@ -6,7 +6,7 @@
 #include <Arduino.h>
 #include <stdint.h>
 
-#define DELAY_TIME_MS  (uint32_t) 1000
+#define DELAY_TIME_MS  (uint32_t) 200
 #define BAUD_RATE      (uint32_t) 115200
 
 #define LED_GREEN_PIN  (uint8_t)  18

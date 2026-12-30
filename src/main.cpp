@@ -3,10 +3,6 @@
 #include "net.h"
 
 
-// const char* ssid  = "TP-LINK228";
-// const char* passw = "trinitrotoluol666";
-
-
 void setup()
 {
     delay(INIT_DELAY);

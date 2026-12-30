@@ -1,4 +1,5 @@
 #include "net.h"
+#include "WiFiClient.h"
 #include "globals.h"
 
 
@@ -64,6 +65,20 @@ void wifi_try_accept()
                 }
                 break;
             }
+        }
+    }
+    else
+    {
+        WiFiClient victim = server.accept();
+        if ( victim )
+        {
+            print_client(victim);
+            Serial.println("[ REJECTED ]");
+
+            victim.println("You can't connect right now");
+            victim.printf("This server can handle at most %d clients :(\n", MAX_APP_CLIENTS);
+            victim.println("Bye!!!");
+            victim.stop();
         }
     }
 }
