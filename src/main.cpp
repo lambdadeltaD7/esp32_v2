@@ -1,3 +1,4 @@
+#include "commands.h"
 #include "globals.h"
 #include "display.h"
 #include "net.h"
@@ -9,6 +10,14 @@ void setup()
     delay(INIT_DELAY);
 
     Serial.begin(BAUD_RATE);
+
+    pinMode(LED_R_PIN, OUTPUT);
+    pinMode(LED_G_PIN, OUTPUT);
+    pinMode(LED_B_PIN, OUTPUT);
+
+    digitalWrite(LED_R_PIN, HIGH);
+    digitalWrite(LED_G_PIN, HIGH);
+    digitalWrite(LED_B_PIN, HIGH);
 
     buttons_init();
 

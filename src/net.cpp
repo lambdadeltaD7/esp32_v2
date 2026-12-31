@@ -145,6 +145,7 @@ static inline void wifi_handle_connection()
 
             print_client(clients[i], nicknames(i));
             Serial.print("[ CONNECTED ]\n\n");
+            clients[i].println();
         }
     }
 }
@@ -204,11 +205,11 @@ void wifi_broadcast(const char* msg, const char* sender)
         {
             if ( sender != NULL )
             {
-                clients[i].printf("[ %s ]: %s\n", sender, msg);
+                clients[i].printf("[ %s ]: %s\n\n", sender, msg);
             }
             else
             {
-                clients[i].printf("[ BROADCAST ]: %s\n", msg);
+                clients[i].printf("[ BROADCAST ]: %s\n\n", msg);
             }
         }
     }

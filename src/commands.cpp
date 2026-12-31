@@ -1,5 +1,9 @@
 #include "commands.h"
 
+uint8_t led_r_state = 1;
+uint8_t led_g_state = 1;
+uint8_t led_b_state = 1;
+
 uint8_t wifi_handle_broadcast_cmd(
     const char *cmd, uint8_t len, const char* nickname
 )
@@ -27,14 +31,72 @@ uint8_t wifi_handle_broadcast_cmd(
     return 1;
 }
 
-// t=hh:mm:ss   (len=10)
+uint8_t wifi_handle_led_cmd(const char *cmd, uint8_t len, WiFiClient& client)
+{
+    if ( len == 1 )
+    {
+        client.printf("R%u G%u B%u\n\n", led_r_state, led_g_state, led_b_state);
+        return 0;
+    }
+
+    if ( ( len >= 4 ) && ( cmd[1] == '=' ) )
+    {
+        uint8_t new_r = led_r_state;
+        uint8_t new_g = led_g_state;
+        uint8_t new_b = led_b_state;
+        uint8_t b;
+        char *curr = (char*)cmd + 2;
+        while ( ( *curr != '\0' ) && ( curr[1] != '\0' ) )
+        {
+            b = curr[1] - '0';
+            if ( ( b != 1 ) && ( b != 0 ) )
+            {
+                client.printf("[ERR] invalid led state: %c\n", curr[1]);
+                return 1;
+            }
+
+            if ( ( *curr == 'R' ) || ( *curr == 'r' ) )
+            {
+                new_r = b;
+            }
+            else if ( ( *curr == 'G' ) || ( *curr == 'g' ) )
+            {
+                new_g = b;
+            }
+            else if ( ( *curr == 'B' ) || ( *curr == 'b' ) )
+            {
+                new_b = b;
+            }
+            else
+            {
+                client.printf("[ERR] invalid led name: %c\n", curr[0]);
+                return 1;
+            }
+
+            curr += 2;
+        }
+
+        led_r_state = new_r;
+        led_g_state = new_g;
+        led_b_state = new_b;
+        digitalWrite(LED_R_PIN, led_r_state ? HIGH : LOW);
+        digitalWrite(LED_G_PIN, led_g_state ? HIGH : LOW);
+        digitalWrite(LED_B_PIN, led_b_state ? HIGH : LOW);
+        client.println("");
+
+        return 0;
+    }
+
+    return 1;
+}
+
 uint8_t wifi_handle_time_cmd(const char *cmd, uint8_t len, WiFiClient& client)
 {
     if ( len == 1 )
     {
         if ( board_time_init_moment == 0 )
         {
-            client.println("Time is not set. See !h for details.");
+            client.println("Time is not set. See !h for details.\n");
         }
         else
         {
@@ -45,7 +107,7 @@ uint8_t wifi_handle_time_cmd(const char *cmd, uint8_t len, WiFiClient& client)
             passed %= 3600;
             unsigned long minutes = passed / 60;
             passed %= 60;
-            client.printf("Time: %02li:%02li:%02li\n",
+            client.printf("Time: %02li:%02li:%02li\n\n",
                             hours, minutes, passed);
         }
 
@@ -64,6 +126,7 @@ uint8_t wifi_handle_time_cmd(const char *cmd, uint8_t len, WiFiClient& client)
         Serial.printf("got time: %li:%li:%li\n", h, m ,s);
         curr_time = s + 60*m + 3600*h;
         board_time_init_moment = millis() / 1000;
+        client.println("");
         return 0;
     }
 
@@ -80,6 +143,9 @@ void wifi_show_help(WiFiClient& client)
     client.println("  !t=HH:MM:SS   Set time on board");
     client.println("  !b set TEXT   Set message used by server for broadcast");
     client.println("  !b send TEXT  Send one broadcast msg by yourself");
+    client.println("  !l            Get LED status");
+    client.println("  !l=MODE       Set LED status");
+    client.println("    MODE can be R0b1, G0, b1r1G0 etc");
     client.println("");
 }
 
@@ -98,9 +164,19 @@ void wifi_handle_command(
         return;
     }
 
+    if ( cmd[0] == 'l' )
+    {
+        uint8_t res = wifi_handle_led_cmd(cmd, len, client);
+        if ( res != 0 )
+        {
+            goto bad_cmd;
+        }
+        return;
+    }
+
     if ( (cmd[0] == 'u' ) && ( len == 1 ) )
     {
-        client.printf("Uptime: %lus\n", millis() / 1000);
+        client.printf("Uptime: %lus\n\n", millis() / 1000);
         return;
     }
 
@@ -121,5 +197,5 @@ void wifi_handle_command(
     }
 
     bad_cmd:
-        client.printf("Invalid cmd: %s\nType !h for help.\n", cmd);
+        client.printf("Invalid cmd: %s\nType !h for help.\n\n", cmd);
 }
