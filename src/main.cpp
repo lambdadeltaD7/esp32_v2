@@ -46,8 +46,8 @@ void loop()
 {
     display_show_idle(WiFi.softAPIP().toString().c_str());
 
-    wifi_try_accept();
-    wifi_try_read();
+    wifi_handle_clients_statuses();
+    wifi_handle_read();
 
     delay(DELAY_TIME_MS);
 }
