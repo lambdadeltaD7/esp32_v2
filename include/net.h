@@ -17,6 +17,7 @@
 #define BUFF_CAPACITY     64
 
 extern uint8_t n_active_clients;
+extern char broadcast_msg[];
 
 // in seconds from day start, provided by user
 extern uint32_t curr_time;
@@ -35,3 +36,6 @@ void wifi_handle_read();
 
 void wifi_handle_clients_statuses();
 
+void wifi_broadcast(const char* msg, const char* sender);
+
+void wifi_disconnect_all();

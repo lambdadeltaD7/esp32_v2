@@ -21,7 +21,6 @@ void handle_btn_display1()
 }
 
 
-
 void handle_btn_display2()
 {
     Serial.println("btn2 is pressed");
@@ -37,6 +36,20 @@ void handle_btn_display2()
     }
 }
 
+
+void handle_btn_broadcast()
+{
+    Serial.println("btn_broadcast is pressed");
+    wifi_broadcast(broadcast_msg, NULL);
+}
+
+void handle_btn_disconnect()
+{
+    Serial.println("btn_broadcast is pressed");
+    wifi_broadcast("Server forced dissconect", NULL);
+    wifi_disconnect_all();
+}
+
 void handle_buttons()
 {
     if ( digitalRead(BTN_DISPLAY1_PIN) == LOW )
@@ -47,6 +60,16 @@ void handle_buttons()
     else if ( digitalRead(BTN_DISPLAY2_PIN) == LOW )
     {
         handle_btn_display2();
+    }
+
+    else if ( digitalRead(BTN_BROADCAST_PIN) == LOW )
+    {
+        handle_btn_broadcast();
+    }
+
+    else if ( digitalRead(BTN_DISCONNECT_PIN) == LOW )
+    {
+        handle_btn_disconnect();
     }
 }
 

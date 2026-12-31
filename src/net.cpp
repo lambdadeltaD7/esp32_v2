@@ -3,6 +3,7 @@
 #include "esp32-hal.h"
 #include "globals.h"
 #include <cstdint>
+#include <cstring>
 
 
 enum class ClientStatus
@@ -23,6 +24,8 @@ WiFiClient clients[MAX_APP_CLIENTS];
 char _nicknames[MAX_APP_CLIENTS * (MAX_NICKNAME_LEN + 1)] = {0};
 uint8_t n_active_clients = 0;
 ClientStatus clients_status[MAX_APP_CLIENTS];
+
+char broadcast_msg[BUFF_CAPACITY];
 
 WiFiServer server(APPLICATION_PORT);
 const char* ssid = "esp32";
@@ -167,6 +170,32 @@ void wifi_handle_clients_statuses()
     wifi_handle_connection();
 }
 
+
+uint8_t wifi_handle_broadcast_cmd(const char *cmd, uint8_t len, const char* nickname)
+{
+    if ( ( len >= 6 ) && ( memcmp(cmd, "b set ", 6) == 0 ) )
+    {
+        memccpy(broadcast_msg, cmd + 6, 0, BUFF_CAPACITY);
+        broadcast_msg[BUFF_CAPACITY - 1] = '\0';
+        return 0;
+    }
+
+    if ( ( len >= 7 ) && ( memcmp(cmd, "b send ", 7) == 0 ) )
+    {
+        if ( nickname[0] != '\0' )
+        {
+            wifi_broadcast(cmd + 7, nickname);
+        }
+        else
+        {
+            wifi_broadcast(cmd + 7, "Anonimous");
+        }
+        return 0;
+    }
+
+    return 1;
+}
+
 // t=hh:mm:ss   (len=10)
 uint8_t wifi_handle_time_cmd(const char *cmd, uint8_t len, WiFiClient& client)
 {
@@ -218,9 +247,15 @@ void wifi_show_help(WiFiClient& client)
     client.println("  !u            Get the uptime of board");
     client.println("  !t            Get time on board");
     client.println("  !t=HH:MM:SS   Set time on board");
+    client.println("  !b set TEXT   Set message used by server for broadcast");
+    client.println("  !b send TEXT  Send one broadcast msg by yourself");
+    client.println("");
 }
 
-void wifi_handle_command(const char *cmd, uint8_t len, WiFiClient& client)
+void wifi_handle_command(
+    const char *cmd, uint8_t len,
+    WiFiClient& client, const char *nickname
+)
 {
     if ( cmd[0] == 't' )
     {
@@ -244,6 +279,16 @@ void wifi_handle_command(const char *cmd, uint8_t len, WiFiClient& client)
         return;
     }
 
+    if ( cmd[0] == 'b' )
+    {
+        uint8_t res = wifi_handle_broadcast_cmd(cmd, len, nickname);
+        if ( res != 0 )
+        {
+            goto bad_cmd;
+        }
+        return;
+    }
+
     bad_cmd:
         client.printf("Invalid cmd: %s\nType !h for help.\n", cmd);
 }
@@ -262,7 +307,10 @@ void wifi_handle_read()
                 buffer[buffer_len] = 0;
                 if ( buffer_len && ( buffer[0] == '!' ) )
                 {
-                    wifi_handle_command(&buffer[1], buffer_len - 1, clients[i]);
+                    wifi_handle_command(&buffer[1],
+                                        buffer_len - 1,
+                                        clients[i],
+                                        nicknames(i));
                 }
                 print_client(clients[i], nicknames(i));
                 Serial.printf("[ SEND ]: %s\n\n", buffer);
@@ -271,4 +319,39 @@ void wifi_handle_read()
             }
         }
     }
+}
+
+
+void wifi_broadcast(const char* msg, const char* sender)
+{
+    for(uint8_t i=0; i<MAX_APP_CLIENTS; ++i)
+    {
+        if ( clients[i] )
+        {
+            if ( sender != NULL )
+            {
+                clients[i].printf("[ %s ]: %s\n", sender, msg);
+            }
+            else
+            {
+                clients[i].printf("[ BROADCAST ]: %s\n", msg);
+            }
+        }
+    }
+}
+
+
+void wifi_disconnect_all()
+{
+    for (int i=0; i<MAX_APP_CLIENTS; ++i)
+    {
+        if ( clients[i].connected() )
+        {
+            clients[i].stop();
+        }
+        clients_status[i] = ClientStatus::DEAD;
+    }
+
+    n_active_clients = 0;
+    last_msg_by_ix = MAX_APP_CLIENTS;
 }
