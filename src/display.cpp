@@ -122,10 +122,23 @@ void display_render_stats(DisplayStatsState state)
 
     // render n_active_users
     display1.setCursor(0, 20);
-    display1.setTextSize(2);
-    display1.println("users now:");
-    display1.setCursor(0, 36);
-    display1.printf("%d / %d", n_active_clients, MAX_APP_CLIENTS);
+    if ( n_active_clients != 0 )
+    {
+        display1.setTextSize(2);
+        display1.println("users now:");
+        display1.setCursor(0, 36);
+        display1.printf("%d / %d", n_active_clients, MAX_APP_CLIENTS);
+    }
+    else
+    {
+        display1.printf("SSID: %s\n", ssid);
+
+        display1.setCursor(0, 30);
+        display1.printf("PASS: %s\n", password);
+
+        display1.setCursor(0, 40);
+        display1.printf("IP: %s\n", WiFi.softAPIP().toString().c_str());
+    }
 
     display1.display();
 }

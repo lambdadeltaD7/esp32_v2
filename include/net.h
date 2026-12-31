@@ -16,6 +16,9 @@
 #define MAX_NICKNAME_LEN  15
 #define BUFF_CAPACITY     64
 
+extern WiFiServer server;
+extern const char* ssid;
+extern const char* password;
 extern uint8_t n_active_clients;
 extern char broadcast_msg[];
 
