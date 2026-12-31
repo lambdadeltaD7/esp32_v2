@@ -1,10 +1,12 @@
 #pragma once
 
-#include "Wire.h"
+#include "net.h"
+
+#include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include "HardwareSerial.h"
-#include "net.h"
+#include <HardwareSerial.h>
+#include <esp32-hal.h>
 #include <stdint.h>
 
 #define DISPLAY1_SCK_PIN        (uint8_t)  22

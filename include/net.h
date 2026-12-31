@@ -1,13 +1,16 @@
 #pragma once
 
-#include "HardwareSerial.h"
+#include "commands.h"
+#include "globals.h"
+
+#include <HardwareSerial.h>
 #include <WiFi.h>
-#include "WiFiClient.h"
-#include "WiFiServer.h"
-#include "WiFiAP.h"
-#include "WiFiType.h"
-#include <cstdint>
+#include <WiFiClient.h>
+#include <WiFiServer.h>
+#include <WiFiAP.h>
+#include <WiFiType.h>
 #include <stdint.h>
+#include <esp32-hal.h>
 
 
 #define nicknames(i) &_nicknames[ i *  ( MAX_NICKNAME_LEN + 1 ) ]

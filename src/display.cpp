@@ -1,6 +1,4 @@
 #include "display.h"
-#include "esp32-hal.h"
-#include "net.h"
 
 TwoWire I2C_1(0);
 TwoWire I2C_2(1);

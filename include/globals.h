@@ -1,8 +1,8 @@
 #pragma once
 
-#include "HardwareSerial.h"
-#include "esp32-hal-gpio.h"
-#include "esp32-hal.h"
+#include <HardwareSerial.h>
+#include <esp32-hal-gpio.h>
+#include <esp32-hal.h>
 #include <Arduino.h>
 #include <stdint.h>
 
