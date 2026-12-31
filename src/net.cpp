@@ -1,6 +1,7 @@
 #include "net.h"
 #include "WiFiClient.h"
 #include "globals.h"
+#include <cstdint>
 
 #define nicknames(i) &_nicknames[ i *  ( MAX_NICKNAME_LEN + 1 ) ]
 
@@ -10,6 +11,12 @@ enum class ClientStatus
     CHOOSING_NICKNAME,
     ALIVE
 };
+
+// in seconds from day start, provided by user
+uint32_t curr_time = 0;
+// amount of seconds passed from the board start
+// to the moment when time was initialized
+uint32_t board_time_init_moment = 0;
 
 WiFiClient clients[MAX_APP_CLIENTS];
 // +1 byte for '\0' at the end
@@ -153,6 +160,79 @@ void wifi_handle_clients_statuses()
     wifi_handle_connection();
 }
 
+// t=hh:mm:ss   (len=10)
+uint8_t wifi_handle_time_cmd(const char *cmd, uint8_t len, WiFiClient& client)
+{
+    if ( len == 1 )
+    {
+        if ( board_time_init_moment == 0 )
+        {
+            client.println("Time is not set. See !h for details.");
+        }
+        else
+        {
+            unsigned long up = millis() / 1000;
+            unsigned long passed =
+                (up - board_time_init_moment) + curr_time;
+            unsigned long hours = passed / 3600;
+            passed %= 3600;
+            unsigned long minutes = passed / 60;
+            passed %= 60;
+            client.printf("Time: %02li:%02li:%02li\n",
+                            hours, minutes, passed);
+        }
+
+        return 0;
+    }
+
+    if ( len == 10 )
+    {
+        if ( cmd[1] != '=' )
+        {
+            return 1;
+        }
+        long h = strtol(cmd + 2, NULL, 10);
+        long m = strtol(cmd + 5, NULL, 10);
+        long s = strtol(cmd + 8, NULL, 10);
+        Serial.printf("got time: %li:%li:%li\n", h, m ,s);
+        curr_time = s + 60*m + 3600*h;
+        board_time_init_moment = millis() / 1000;
+        return 0;
+    }
+
+    return 1;
+}
+
+
+void wifi_show_help(WiFiClient& client)
+{
+    client.println("Available commands:");
+    client.println("  !h            Show this help");
+    client.println("  !t            Get time on board");
+    client.println("  !t=HH:MM:SS   Set time on board");
+}
+
+void wifi_handle_command(const char *cmd, uint8_t len, WiFiClient& client)
+{
+    if ( cmd[0] == 't' )
+    {
+        uint8_t res = wifi_handle_time_cmd(cmd, len, client);
+        if ( res != 0 )
+        {
+            goto bad_cmd;
+        }
+        return;
+    }
+
+    if ( ( cmd[0] == 'h' ) && ( len == 1 ) )
+    {
+        wifi_show_help(client);
+        return;
+    }
+
+    bad_cmd:
+        client.printf("Invalid cmd: %s\nType !h for help.\n", cmd);
+}
 
 void wifi_handle_read()
 {
@@ -166,6 +246,10 @@ void wifi_handle_read()
                 // -1 cuz \n at the end
                 buffer_len = clients[i].read((uint8_t*)buffer, BUFF_CAPACITY) - 1;
                 buffer[buffer_len] = 0;
+                if ( buffer_len && ( buffer[0] == '!' ) )
+                {
+                    wifi_handle_command(&buffer[1], buffer_len - 1, clients[i]);
+                }
                 print_client(clients[i], nicknames(i));
                 Serial.printf("[ SEND ]: %s\n\n", buffer);
                 return;

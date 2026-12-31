@@ -1,7 +1,44 @@
+#include "esp32-hal-gpio.h"
 #include "globals.h"
 #include "display.h"
 #include "net.h"
+#include <cstdint>
 
+
+void handle_btn_display1()
+{
+    Serial.println("btn1 is pressed");
+
+    // toggle the state
+    if ( stats_display_state == DisplayStatsState::SHOW_TIME )
+    {
+        stats_display_state = DisplayStatsState::SHOW_UPTIME;
+    }
+    else
+    {
+        stats_display_state = DisplayStatsState::SHOW_TIME;
+    }
+}
+
+
+
+void handle_btn_display2()
+{
+    Serial.println("btn2 is pressed");
+}
+
+void handle_buttons()
+{
+    if ( digitalRead(BTN_DISPLAY1_PIN) == LOW )
+    {
+        handle_btn_display1();
+    }
+
+    else if ( digitalRead(BTN_DISPLAY2_PIN) == LOW )
+    {
+        handle_btn_display2();
+    }
+}
 
 void setup()
 {
@@ -9,9 +46,10 @@ void setup()
 
     Serial.begin(BAUD_RATE);
 
-    pinMode(LED_GREEN_PIN, OUTPUT);
-    pinMode(LED_RED_PIN, OUTPUT);
-    pinMode(BTN_PIN, INPUT_PULLUP);
+    pinMode(BTN_DISPLAY1_PIN, INPUT_PULLUP);
+    pinMode(BTN_DISPLAY2_PIN, INPUT_PULLUP);
+    pinMode(BTN_BROADCAST_PIN, INPUT_PULLUP);
+    pinMode(BTN_DISCONNECT_PIN, INPUT_PULLUP);
 
     if ( display_init() )
     {
@@ -44,10 +82,12 @@ void setup()
 
 void loop()
 {
-    display_show_idle(WiFi.softAPIP().toString().c_str());
-
     wifi_handle_clients_statuses();
     wifi_handle_read();
+
+    handle_buttons();
+
+    display_render_stats(stats_display_state);
 
     delay(DELAY_TIME_MS);
 }

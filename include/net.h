@@ -6,6 +6,7 @@
 #include "WiFiServer.h"
 #include "WiFiAP.h"
 #include "WiFiType.h"
+#include <cstdint>
 #include <stdint.h>
 
 
@@ -14,6 +15,13 @@
 #define MAX_NICKNAME_LEN  15
 #define BUFF_CAPACITY     64
 
+extern uint8_t n_active_clients;
+
+// in seconds from day start, provided by user
+extern uint32_t curr_time;
+// amount of seconds passed from the board start
+// to the moment when time was initialized
+extern uint32_t board_time_init_moment;
 
 uint8_t wifi_init();
 
