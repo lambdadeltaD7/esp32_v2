@@ -11,29 +11,6 @@ Adafruit_SSD1306 display2(DISPLAY_WIDTH, DISPLAY_HEIGHT, &I2C_2);
 DisplayStatsState stats_display_state = DisplayStatsState::SHOW_UPTIME;
 DisplayMsgState msg_display_state = DisplayMsgState::SHOW_NICKNAME;
 
-// void display_show_idle(const char* self_ip)
-// {
-//     display.clearDisplay();
-//     display.setTextSize(1);
-//     display.setTextColor(SSD1306_WHITE);
-//     display.setCursor(0, 16);
-//     display.println("Waiting for clients...");
-//     display.setCursor(0, 32);
-//     display.printf("on ip=%s\n", self_ip);
-//     display.display();
-// }
-
-// void display_show_connected_user(const char* ip, uint16_t port)
-// {
-//     display.clearDisplay();
-//     display.setCursor(0, 16);
-//     display.setTextSize(1);
-//     display.setTextColor(SSD1306_WHITE);
-//     display.printf("IP: %s\n", ip);
-//     display.setCursor(0, 26);
-//     display.printf("port: %u\n", port);
-//     display.display();
-// }
 
 uint8_t display_init()
 {
