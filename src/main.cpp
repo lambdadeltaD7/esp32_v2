@@ -25,6 +25,16 @@ void handle_btn_display1()
 void handle_btn_display2()
 {
     Serial.println("btn2 is pressed");
+
+    // toggle the state
+    if ( msg_display_state == DisplayMsgState::SHOW_ADDR )
+    {
+        msg_display_state = DisplayMsgState::SHOW_NICKNAME;
+    }
+    else
+    {
+        msg_display_state = DisplayMsgState::SHOW_ADDR;
+    }
 }
 
 void handle_buttons()
@@ -88,6 +98,7 @@ void loop()
     handle_buttons();
 
     display_render_stats(stats_display_state);
+    display_render_msg(msg_display_state);
 
     delay(DELAY_TIME_MS);
 }

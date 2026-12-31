@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 
+#define nicknames(i) &_nicknames[ i *  ( MAX_NICKNAME_LEN + 1 ) ]
 #define APPLICATION_PORT  81
 #define MAX_APP_CLIENTS   4
 #define MAX_NICKNAME_LEN  15
@@ -22,6 +23,11 @@ extern uint32_t curr_time;
 // amount of seconds passed from the board start
 // to the moment when time was initialized
 extern uint32_t board_time_init_moment;
+
+extern char _nicknames[];
+extern uint8_t last_msg_by_ix;
+extern char buffer[];
+extern WiFiClient clients[];
 
 uint8_t wifi_init();
 

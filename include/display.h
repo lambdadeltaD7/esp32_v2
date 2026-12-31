@@ -34,6 +34,7 @@ enum class DisplayMsgState
 };
 
 extern DisplayStatsState stats_display_state;
+extern DisplayMsgState msg_display_state;
 
 extern TwoWire I2C_1;
 extern TwoWire I2C_2;
@@ -42,6 +43,7 @@ extern TwoWire I2C_2;
 uint8_t display_init();
 
 void display_render_stats(DisplayStatsState state);
+void display_render_msg(DisplayMsgState state);
 
 // void display_show_idle(const char* self_ip);
 

@@ -9,6 +9,7 @@ Adafruit_SSD1306 display1(DISPLAY_WIDTH, DISPLAY_HEIGHT, &I2C_1);
 Adafruit_SSD1306 display2(DISPLAY_WIDTH, DISPLAY_HEIGHT, &I2C_2);
 
 DisplayStatsState stats_display_state = DisplayStatsState::SHOW_UPTIME;
+DisplayMsgState msg_display_state = DisplayMsgState::SHOW_NICKNAME;
 
 // void display_show_idle(const char* self_ip)
 // {
@@ -71,6 +72,40 @@ uint8_t display_init()
 }
 
 
+
+void display_render_msg(DisplayMsgState state)
+{
+    display2.clearDisplay();
+    display2.setCursor(0, 0);
+    display2.setTextSize(1);
+
+    if ( last_msg_by_ix != MAX_APP_CLIENTS )
+    {
+        if ( state == DisplayMsgState::SHOW_NICKNAME )
+        {
+            display2.printf("%s:\n", nicknames(last_msg_by_ix));
+        }
+
+        if ( state == DisplayMsgState::SHOW_ADDR )
+        {
+            display2.printf("IP: %s",
+                clients[last_msg_by_ix].remoteIP().toString().c_str()
+            );
+            display2.setCursor(0, 8);
+            display2.printf("Port: %u", clients[last_msg_by_ix].remotePort());
+        }
+
+        display2.setCursor(0, 16);
+        display2.println(buffer);
+    }
+    else
+    {
+        display2.setCursor(0, 16);
+        display2.print("No messages...");
+    }
+
+    display2.display();
+}
 
 void display_render_stats(DisplayStatsState state)
 {

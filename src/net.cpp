@@ -1,9 +1,9 @@
 #include "net.h"
 #include "WiFiClient.h"
+#include "esp32-hal.h"
 #include "globals.h"
 #include <cstdint>
 
-#define nicknames(i) &_nicknames[ i *  ( MAX_NICKNAME_LEN + 1 ) ]
 
 enum class ClientStatus
 {
@@ -30,6 +30,7 @@ const char* password = "bernkastel";
 
 uint8_t buffer_len = 0;
 char buffer[BUFF_CAPACITY];
+uint8_t last_msg_by_ix = MAX_APP_CLIENTS;
 
 uint8_t wifi_init()
 {
@@ -77,6 +78,12 @@ static inline void wifi_handle_disconnections()
         {
             print_client(clients[i], nicknames(i));
             Serial.print("[ DISCONNECTED ]\n\n");
+
+            if ( last_msg_by_ix == i )
+            {
+                last_msg_by_ix = MAX_APP_CLIENTS;
+            }
+
             clients_status[i] = ClientStatus::DEAD;
             *( nicknames(i) ) = '\0';
             --n_active_clients;
@@ -208,6 +215,7 @@ void wifi_show_help(WiFiClient& client)
 {
     client.println("Available commands:");
     client.println("  !h            Show this help");
+    client.println("  !u            Get the uptime of board");
     client.println("  !t            Get time on board");
     client.println("  !t=HH:MM:SS   Set time on board");
 }
@@ -221,6 +229,12 @@ void wifi_handle_command(const char *cmd, uint8_t len, WiFiClient& client)
         {
             goto bad_cmd;
         }
+        return;
+    }
+
+    if ( (cmd[0] == 'u' ) && ( len == 1 ) )
+    {
+        client.printf("Uptime: %lus\n", millis() / 1000);
         return;
     }
 
@@ -252,6 +266,7 @@ void wifi_handle_read()
                 }
                 print_client(clients[i], nicknames(i));
                 Serial.printf("[ SEND ]: %s\n\n", buffer);
+                last_msg_by_ix = i;
                 return;
             }
         }
